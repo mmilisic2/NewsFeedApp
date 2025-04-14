@@ -1,0 +1,64 @@
+package etf.ri.rma.newsfeedapp.screen
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import etf.ri.rma.newsfeedapp.R
+import etf.ri.rma.newsfeedapp.model.NewsItem
+
+
+@Composable
+fun StandardNewsCard(newsItem: NewsItem){
+    Row(modifier = Modifier
+        .fillMaxWidth()
+        .padding(12.dp)){
+        // ovaj row je sve je u jednom redu
+        // sada kreiram ovaj sadrzaj s lijeve strane, to ce biti column
+        // prvo cu napraviti sadrzaj s desne strane to ce biti slika
+        Image(painterResource(id = R.drawable.img),
+            contentDescription = "image",
+            modifier = Modifier
+                .width(80.dp)
+                .height(80.dp))
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)){
+            // ovo 1f znaci da ce zauzeti onoliko prostora koliko je
+            // ostalo u redu
+            // sada unutar te column sta ce biti
+            // to su title1, title2, snippet text, source i date
+            Text(newsItem.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onBackground)
+            Spacer(modifier = Modifier.height(4.dp))
+            // sada drugi tekst za snippet
+            Text(newsItem.snippet,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onBackground)
+            Spacer(modifier = Modifier.height(4.dp))
+            // sada u istom row mi treba source i date
+            Text(
+                text = "${newsItem.source} • ${newsItem.publishedDate}",
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+    }
+}
