@@ -16,21 +16,70 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.NewsData
+import etf.ri.rma.newsfeedapp.model.NewsItem
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
-fun NewsFeedScreen() {
+fun NewsFeedScreen(navController: NavController? = null) {
     val allNews = NewsData.getAllNews()
+    val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
     var selectedCategory by remember { mutableStateOf("Sve") }
     var sortOption by remember { mutableStateOf<SortOption?>(null) }
+    var startDate by remember { mutableStateOf<LocalDate?>(null) }
+    var endDate by remember { mutableStateOf<LocalDate?>(null) }
+    var unwantedWords by remember { mutableStateOf<List<String>>(emptyList()) }
+    var filtersApplied by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
-    val filteredNews = when (selectedCategory) {
-        "Politika" -> allNews.filter { it.category == "Politika" }
-        "Sport" -> allNews.filter { it.category == "Sport" }
-        "Nauka/tehnologija" -> allNews.filter { it.category == "Nauka/tehnologija" }
-        "Biznis" -> allNews.filter { it.category == "Biznis" }
-        else -> allNews
+    // kako bi se filtriranje primijenilo nakon vracanja sa filterscreen
+    LaunchedEffect(savedStateHandle) {
+        savedStateHandle?.get<Boolean>("filtersApplied")?.let {
+            filtersApplied = it
+        }
+        savedStateHandle?.get<String>("selectedCategory")?.let {
+            selectedCategory = it
+        }
+        savedStateHandle?.get<LocalDate>("startDate")?.let {
+            startDate = it
+        }
+        savedStateHandle?.get<LocalDate>("endDate")?.let {
+            endDate = it
+        }
+        savedStateHandle?.get<List<String>>("unwantedWords")?.let {
+            unwantedWords = it
+        }
+    }
+
+    fun applyFilters(): List<NewsItem> {
+        val dateFormat = DateTimeFormatter.ofPattern("dd-MM-yyyy")
+        return allNews.filter { news ->
+            val newsDate = try {
+                LocalDate.parse(news.publishedDate, dateFormat)
+            } catch (_: Exception) {
+                null
+            }
+
+            (selectedCategory == "Sve" || news.category == selectedCategory) &&
+                    (startDate == null || (newsDate != null && !newsDate.isBefore(startDate))) &&
+                    (endDate == null || (newsDate != null && !newsDate.isAfter(endDate))) &&
+                    unwantedWords.none { word ->
+                        news.title.contains(word, ignoreCase = true) ||
+                                news.snippet.contains(word, ignoreCase = true)
+                    }
+        }
+    }
+
+    val filteredNews = remember(filtersApplied, selectedCategory, startDate, endDate, unwantedWords) {
+        if (filtersApplied) {
+            applyFilters()
+        } else {
+            allNews.filter { news ->
+                selectedCategory == "Sve" || news.category == selectedCategory
+            }
+        }
     }
 
     val sortedNews = when (sortOption) {
@@ -57,10 +106,12 @@ fun NewsFeedScreen() {
             FilterChipNews(
                 selectedCategory = selectedCategory,
                 onCategorySelected = { category ->
-                    if (selectedCategory != category) {
+                    if (category != "Više filtera ...") {
                         selectedCategory = category
+                        navController?.currentBackStackEntry?.savedStateHandle?.set("selectedCategory", category)
                     }
-                }
+                },
+                navController = navController
             )
             SortingChips(
                 sortOption = sortOption,
@@ -68,7 +119,7 @@ fun NewsFeedScreen() {
                     sortOption = if (sortOption == selectedOption) null else selectedOption
                 }
             )
-            NewsList(newsItems = sortedNews, listState = listState, selectedCategory)
+            NewsList(newsItems = sortedNews, listState = listState, selectedCategory, navController)
         }
     }
 }

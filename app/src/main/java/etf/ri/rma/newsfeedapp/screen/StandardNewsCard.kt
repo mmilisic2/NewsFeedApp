@@ -1,6 +1,7 @@
 package etf.ri.rma.newsfeedapp.screen
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,14 +21,19 @@ import etf.ri.rma.newsfeedapp.model.NewsItem
 
 
 @Composable
-fun StandardNewsCard(newsItem: NewsItem){
+fun StandardNewsCard(newsItem: NewsItem,
+                     onNewsItemClick: () -> Unit = {}){
     Row(modifier = Modifier
         .fillMaxWidth()
-        .padding(12.dp)){
+        .padding(12.dp)
+        .clickable {
+            onNewsItemClick()
+        }){
         // ovaj row je sve je u jednom redu
         // sada kreiram ovaj sadrzaj s lijeve strane, to ce biti column
         // prvo cu napraviti sadrzaj s desne strane to ce biti slika
-        Image(painterResource(id = R.drawable.img),
+        Image(
+            painter = painterResource(id = R.drawable.img),
             contentDescription = "image",
             modifier = Modifier
                 .width(80.dp)

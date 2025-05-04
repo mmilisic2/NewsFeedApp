@@ -11,9 +11,11 @@ import androidx.compose.ui.unit.dp
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.platform.testTag
+import androidx.navigation.NavController
 
 @Composable
-fun NewsList(newsItems: List<NewsItem>, listState: LazyListState, selectedCategory: String) {
+fun NewsList(newsItems: List<NewsItem>, listState: LazyListState, selectedCategory: String,
+             navController: NavController?) {
     if (newsItems.isEmpty()) {
         MessageCard(selectedCategory)
     } else {
@@ -28,9 +30,15 @@ fun NewsList(newsItems: List<NewsItem>, listState: LazyListState, selectedCatego
                 if (news.isFeatured) {
                     // is featured ima u newsitem kao atribut to provjerava
                     // na osnovu toga pozivaju se odredjene kartice koje ce se prikazati
-                    FeaturedNewsCard(newsItem = news)
+                    FeaturedNewsCard(newsItem = news,
+                        onNewsItemClick = {
+                            navController?.navigate("/details/${news.id}")
+                        })
                 } else {
-                    StandardNewsCard(newsItem = news)
+                    StandardNewsCard(newsItem = news,
+                        onNewsItemClick = {
+                            navController?.navigate("/details/${news.id}")
+                        })
                 }
             }
         }

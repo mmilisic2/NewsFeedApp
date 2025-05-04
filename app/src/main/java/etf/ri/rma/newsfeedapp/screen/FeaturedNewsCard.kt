@@ -1,6 +1,7 @@
 package etf.ri.rma.newsfeedapp.screen
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,11 +19,15 @@ import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun FeaturedNewsCard(newsItem: NewsItem) {
+fun FeaturedNewsCard(newsItem: NewsItem,
+                     onNewsItemClick : () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(12.dp)
+            .clickable {
+                onNewsItemClick()
+            }
     ) {
         // banner slika
         Image(

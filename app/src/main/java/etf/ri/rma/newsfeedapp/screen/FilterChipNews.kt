@@ -10,14 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FilterChipNews(
     selectedCategory: String,
-    onCategorySelected: (String) -> Unit
+    onCategorySelected: (String) -> Unit,
+    navController: NavController?,
+    showViseFilteraChip: Boolean = true
 ) {
-    val categories = listOf("Sve", "Politika", "Sport", "Nauka/tehnologija", "Biznis")
+    val categories = listOf("Sve", "Politika", "Sport", "Nauka/tehnologija", "Biznis") +
+            if (showViseFilteraChip) listOf("Više filtera ...") else emptyList()
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -25,7 +29,13 @@ fun FilterChipNews(
     ) {
         categories.forEach { category ->
             FilterChip(
-                onClick = { onCategorySelected(category) },
+                onClick = {
+                    if (category == "Više filtera ...") {
+                        navController?.navigate("/filters")
+                } else {
+                    onCategorySelected(category)
+                }
+                },
                 selected = selectedCategory == category,
                 label = { Text(text = category) },
                 modifier = Modifier
@@ -36,6 +46,7 @@ fun FilterChipNews(
                             "Sport" -> "filter_chip_spo"
                             "Nauka/tehnologija" -> "filter_chip_sci"
                             "Sve" -> "filter_chip_all"
+                            "Više filtera ..." -> "filter_chip_more"
                             else -> "filter_chip_none"
                         }
                     )
