@@ -26,18 +26,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterScreen(navController: NavController) {
+    val newsDao = remember { NewsDAO.instance }
+    val coroutineScope = rememberCoroutineScope()
+
     var dateRangePickerShown by remember { mutableStateOf(false) }
     val savedStateHandle = navController.previousBackStackEntry?.savedStateHandle
     var selectedCategory by remember {
@@ -64,9 +70,16 @@ fun FilterScreen(navController: NavController) {
     ) {
         FilterChipNews(
             selectedCategory = selectedCategory,
-            onCategorySelected = { category -> selectedCategory = category },
+            onCategorySelected = { category ->
+                selectedCategory = category
+            },
             navController = navController,
-            showViseFilteraChip = false
+            showViseFilteraChip = false,
+            onCategorySelectedWithApi = { category ->
+                coroutineScope.launch {
+                    newsDao.getTopStoriesByCategory(category)
+                }
+            }
         )
         Row(
             modifier = Modifier.fillMaxWidth()

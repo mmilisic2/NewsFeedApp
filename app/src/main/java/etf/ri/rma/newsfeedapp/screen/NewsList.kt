@@ -26,18 +26,18 @@ fun NewsList(newsItems: List<NewsItem>, listState: LazyListState, selectedCatego
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // ovo iterira kroz newsitems, a key je id to je receno u klasi newsitem
-            items(newsItems, key = { it.id }) { news ->
+            items(newsItems, key = { it.uuid }) { news ->
                 if (news.isFeatured) {
                     // is featured ima u newsitem kao atribut to provjerava
                     // na osnovu toga pozivaju se odredjene kartice koje ce se prikazati
                     FeaturedNewsCard(newsItem = news,
                         onNewsItemClick = {
-                            navController?.navigate("/details/${news.id}")
+                            navController?.navigate("/details/${news.uuid}")
                         })
                 } else {
                     StandardNewsCard(newsItem = news,
                         onNewsItemClick = {
-                            navController?.navigate("/details/${news.id}")
+                            navController?.navigate("/details/${news.uuid}")
                         })
                 }
             }

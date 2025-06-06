@@ -18,10 +18,12 @@ fun FilterChipNews(
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
     navController: NavController?,
-    showViseFilteraChip: Boolean = true
+    showViseFilteraChip: Boolean = true,
+    onCategorySelectedWithApi: (String) -> Unit = {} // Novi parametar
 ) {
-    val categories = listOf("Sve", "Politika", "Sport", "Nauka/tehnologija", "Biznis") +
+    val categories = listOf("Sve", "Politika", "Sport", "Nauka", "Tehnologija", "Biznis") +
             if (showViseFilteraChip) listOf("Više filtera ...") else emptyList()
+
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()
@@ -30,11 +32,13 @@ fun FilterChipNews(
         categories.forEach { category ->
             FilterChip(
                 onClick = {
-                    if (category == "Više filtera ...") {
-                        navController?.navigate("/filters")
-                } else {
-                    onCategorySelected(category)
-                }
+                    when (category) {
+                        "Više filtera ..." -> navController?.navigate("/filters")
+                        else -> {
+                            onCategorySelected(category)
+                            onCategorySelectedWithApi(category) // Pozivamo novu funkciju
+                        }
+                    }
                 },
                 selected = selectedCategory == category,
                 label = { Text(text = category) },
@@ -44,7 +48,8 @@ fun FilterChipNews(
                         when (category) {
                             "Politika" -> "filter_chip_pol"
                             "Sport" -> "filter_chip_spo"
-                            "Nauka/tehnologija" -> "filter_chip_sci"
+                            "Nauka" -> "filter_chip_sci"
+                            "Tehnologija" -> "filter_chip_tech"
                             "Sve" -> "filter_chip_all"
                             "Više filtera ..." -> "filter_chip_more"
                             else -> "filter_chip_none"

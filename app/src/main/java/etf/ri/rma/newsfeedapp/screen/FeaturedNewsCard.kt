@@ -1,6 +1,5 @@
 package etf.ri.rma.newsfeedapp.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +10,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import etf.ri.rma.newsfeedapp.R
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
@@ -30,9 +30,11 @@ fun FeaturedNewsCard(newsItem: NewsItem,
             }
     ) {
         // banner slika
-        Image(
-            painter = painterResource(id = R.drawable.img),
-            contentDescription = "image",
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(newsItem.imageUrl)
+                .build(),
+            contentDescription = "News image",
             modifier = Modifier
                 .fillMaxWidth()
                 .height(200.dp)
