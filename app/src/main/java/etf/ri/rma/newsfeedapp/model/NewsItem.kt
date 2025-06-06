@@ -6,7 +6,7 @@ data class NewsItem(
     val snippet: String,
     val imageUrl: String?, // URL slike - ne koristi se sada
     val category: String, // primjer "Politika", "Sport"
-    var isFeatured: Boolean, // Tip novosti “Featured” ili “Non featured”
+    val isFeatured: Boolean, // Tip novosti “Featured” ili “Non featured”
     val source: String,
     val publishedDate: String,
     val imageTags: ArrayList<String>
