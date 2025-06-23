@@ -13,8 +13,8 @@ import java.net.URL
 class ImagaDAO {
     private var api: ImagaApiService = RetrofitInstance.imageApi
     private val credentials = Credentials.basic(
-        "acc_81af4561352239a",
-        "87555ac69d474820acd8f059533a8c3e"
+        "acc_2a59fee43b26dc3",
+        "3fa17fc69928e15e39f02e15e0cbd32a"
     )
 
     private val cache = mutableMapOf<String, ArrayList<String>>()

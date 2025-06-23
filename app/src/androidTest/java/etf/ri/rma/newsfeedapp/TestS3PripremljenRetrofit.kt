@@ -1,5 +1,7 @@
 package etf.ri.rma.newsfeedapp
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.data.network.api.ImagaApiService
@@ -15,7 +17,8 @@ class TestS3PripremljenRetrofit {
             .addConverterFactory(retrofit2.converter.gson.GsonConverterFactory.create())
             .build()
         val newsApiService = retrofit.create(NewsApiService::class.java)
-        val newsDAO = NewsDAO()
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val newsDAO = NewsDAO(context)
         newsDAO.setApiService(newsApiService)
         return newsDAO
     }

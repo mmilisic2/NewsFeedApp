@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -41,7 +42,8 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterScreen(navController: NavController) {
-    val newsDao = remember { NewsDAO.instance }
+    val context = LocalContext.current
+    val newsDao = remember { NewsDAO.getInstance(context) }
     val coroutineScope = rememberCoroutineScope()
 
     var dateRangePickerShown by remember { mutableStateOf(false) }

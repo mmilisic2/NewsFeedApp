@@ -34,7 +34,7 @@ fun StandardNewsCard(newsItem: NewsItem,
         // prvo cu napraviti sadrzaj s desne strane to ce biti slika
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(newsItem.imageUrl)
+                .data(newsItem.newsEntity.imageUrl)
                 .build(),
             contentDescription = "News image",
             modifier = Modifier
@@ -47,14 +47,14 @@ fun StandardNewsCard(newsItem: NewsItem,
             // ostalo u redu
             // sada unutar te column sta ce biti
             // to su title1, title2, snippet text, source i date
-            Text(newsItem.title,
+            Text(newsItem.newsEntity.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onBackground)
             Spacer(modifier = Modifier.height(4.dp))
             // sada drugi tekst za snippet
-            Text(newsItem.snippet,
+            Text(newsItem.newsEntity.snippet,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -62,7 +62,7 @@ fun StandardNewsCard(newsItem: NewsItem,
             Spacer(modifier = Modifier.height(4.dp))
             // sada u istom row mi treba source i date
             Text(
-                text = "${newsItem.source} • ${newsItem.publishedDate}",
+                text = "${newsItem.newsEntity.source} • ${newsItem.newsEntity.publishedDate}",
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

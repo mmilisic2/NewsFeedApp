@@ -48,21 +48,23 @@ fun NewsDetailsScreen(
     newsId: String,
     navController: NavController
 ) {
-    val newsItem = NewsDAO.instance.getStoryFromCache(newsId)
-        ?: NewsDAO.instance.getAllStories().find { it.uuid == newsId }
-        ?: NewsData.getAllNews().find { it.uuid == newsId }
+    val context = LocalContext.current
+    val newsDAO = remember { NewsDAO.getInstance(context) }
+    val newsItem = newsDAO.getStoryFromCache(newsId)
+        ?: newsDAO.getAllStories().find { it.newsEntity.uuid == newsId }
+        ?: NewsData.getAllNews().find { it.newsEntity.uuid == newsId }
 
     newsItem?.let { item ->
-        var imageTags by remember(item.uuid) { mutableStateOf<List<String>?>(null) }
-        var similarStories by remember(item.uuid) { mutableStateOf<List<NewsItem>?>(null) }
+        var imageTags by remember(item.newsEntity.uuid) { mutableStateOf<List<String>?>(null) }
+        var similarStories by remember(item.newsEntity.uuid) { mutableStateOf<List<NewsItem>?>(null) }
         var isLoadingTags by remember { mutableStateOf(false) }
         var isLoadingSimilar by remember { mutableStateOf(false) }
 
-        LaunchedEffect(item.uuid) {
-            if (imageTags == null && item.imageUrl != null) {
+        LaunchedEffect(item.newsEntity.uuid) {
+            if (imageTags == null && item.newsEntity.imageUrl != null) {
                 isLoadingTags = true
                 imageTags = try {
-                    ImagaDAO.instance.getTags(item.imageUrl)
+                    ImagaDAO.instance.getTags(item.newsEntity.imageUrl)
                 } catch (_: Exception) {
                     emptyList()
                 }
@@ -72,7 +74,7 @@ fun NewsDetailsScreen(
             if (similarStories == null) {
                 isLoadingSimilar = true
                 similarStories = try {
-                    NewsDAO.instance.getSimilarStories(item.uuid)
+                    newsDAO.getSimilarStories(item.newsEntity.uuid)
                 } catch (_: Exception) {
                     emptyList()
                 }
@@ -89,13 +91,13 @@ fun NewsDetailsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = item.title,
+                text = item.newsEntity.title,
                 modifier = Modifier.testTag("details_title"),
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleLarge
             )
 
-            item.imageUrl?.let { url ->
+            item.newsEntity.imageUrl?.let { url ->
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
                         .data(url)
@@ -110,26 +112,26 @@ fun NewsDetailsScreen(
             }
 
             Text(
-                text = item.snippet,
+                text = item.newsEntity.snippet,
                 modifier = Modifier.testTag("details_snippet"),
                 color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleMedium
             )
 
             Text(
-                text = "Kategorija: ${item.category}",
+                text = "Kategorija: ${item.newsEntity.category}",
                 modifier = Modifier.testTag("details_category"),
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Text(
-                text = "Izvor: ${item.source}",
+                text = "Izvor: ${item.newsEntity.source}",
                 modifier = Modifier.testTag("details_source"),
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Text(
-                text = "Datum objave: ${item.publishedDate}",
+                text = "Datum objave: ${item.newsEntity.publishedDate}",
                 modifier = Modifier.testTag("details_date"),
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -181,11 +183,11 @@ fun NewsDetailsScreen(
                         Column {
                             stories.forEach { relatedItem ->
                                 Text(
-                                    text = relatedItem.title,
+                                    text = relatedItem.newsEntity.title,
                                     modifier = Modifier
                                         .testTag("related_news_title")
                                         .clickable {
-                                            navController.navigate("/details/${relatedItem.uuid}") {
+                                            navController.navigate("/details/${relatedItem.newsEntity.uuid}") {
                                                 popUpTo("/home") { inclusive = false }
                                             }
                                         }

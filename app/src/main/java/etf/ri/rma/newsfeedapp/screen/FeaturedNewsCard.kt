@@ -32,7 +32,7 @@ fun FeaturedNewsCard(newsItem: NewsItem,
         // banner slika
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data(newsItem.imageUrl)
+                .data(newsItem.newsEntity.imageUrl)
                 .build(),
             contentDescription = "News image",
             modifier = Modifier
@@ -44,7 +44,7 @@ fun FeaturedNewsCard(newsItem: NewsItem,
 
         // featured title u dvije linije ide
         Text(
-            text = newsItem.title,
+            text = newsItem.newsEntity.title,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -55,7 +55,7 @@ fun FeaturedNewsCard(newsItem: NewsItem,
 
         // snippet teksta
         Text(
-            text = newsItem.snippet,
+            text = newsItem.newsEntity.snippet,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -66,7 +66,7 @@ fun FeaturedNewsCard(newsItem: NewsItem,
 
         // source i date
         Text(
-            text = "${newsItem.source} • ${newsItem.publishedDate}",
+            text = "${newsItem.newsEntity.source} • ${newsItem.newsEntity.publishedDate}",
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
