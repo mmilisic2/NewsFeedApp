@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "News")
-data class NewsEntity(
+data class News(
     @PrimaryKey(autoGenerate = true) val id: Int = 0, // autoincrement id za relacije
     val uuid: String,
     val title: String,
@@ -17,13 +17,13 @@ data class NewsEntity(
 )
 
 @Entity(tableName = "Tags")
-data class TagsEntity(
+data class Tags(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val value: String
 )
 
 @Entity(tableName = "NewsTags", primaryKeys = ["newsId", "tagsId"])
-data class NewsTagsEntity(
+data class NewsTags(
     val newsId: Int, // id vijesti
     val tagsId: Int
 )

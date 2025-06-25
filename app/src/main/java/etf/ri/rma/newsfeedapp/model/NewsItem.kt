@@ -5,18 +5,18 @@ import androidx.room.Junction
 import androidx.room.Relation
 
 data class NewsItem(
-    @Embedded val newsEntity: NewsEntity,
+    @Embedded val newsEntity: News,
     @Relation(
         parentColumn = "id",
-        entity = TagsEntity::class,
+        entity = Tags::class,
         entityColumn = "id",
         associateBy = Junction(
-            value = NewsTagsEntity::class,
+            value = NewsTags::class,
             parentColumn = "newsId",
             entityColumn = "tagsId"
         )
     )
-    val tags: List<TagsEntity>
+    val tags: List<Tags>
 ) {
     val title: String
         get() = newsEntity.title
@@ -42,7 +42,7 @@ data class NewsItem(
     val uuid: String
         get() = newsEntity.uuid
 
-    val imageTags: List<TagsEntity>
+    val imageTags: List<Tags>
         get() = tags
 
     constructor(
@@ -55,7 +55,7 @@ data class NewsItem(
         publishedDate: String,
         source: String
     ) : this(
-        newsEntity = NewsEntity(
+        newsEntity = News(
             uuid = uuid,
             title = title,
             snippet = snippet,

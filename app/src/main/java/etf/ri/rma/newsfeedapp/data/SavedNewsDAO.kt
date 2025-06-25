@@ -5,33 +5,33 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import etf.ri.rma.newsfeedapp.model.NewsEntity
+import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import etf.ri.rma.newsfeedapp.model.NewsTagsEntity
-import etf.ri.rma.newsfeedapp.model.TagsEntity
+import etf.ri.rma.newsfeedapp.model.NewsTags
+import etf.ri.rma.newsfeedapp.model.Tags
 
 @Dao
 abstract class SavedNewsDAO {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract suspend fun insertNews(news: NewsEntity): Long
+    abstract suspend fun insertNews(news: News): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract suspend fun insertTag(tag: TagsEntity): Long
+    abstract suspend fun insertTag(tag: Tags): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract suspend fun insertNewsTag(newsTag: NewsTagsEntity)
+    abstract suspend fun insertNewsTag(newsTag: NewsTags)
 
     @Query("SELECT * FROM News WHERE uuid = :uuid")
-    abstract suspend fun getNewsByUuid(uuid: String): NewsEntity?
+    abstract suspend fun getNewsByUuid(uuid: String): News?
 
     @Query("SELECT * FROM News")
-    abstract suspend fun getAllNewsEntities(): List<NewsEntity>
+    abstract suspend fun getAllNewsEntities(): List<News>
 
     @Query("SELECT * FROM News WHERE category = :category")
-    abstract suspend fun getNewsEntitiesByCategory(category: String): List<NewsEntity>
+    abstract suspend fun getNewsEntitiesByCategory(category: String): List<News>
 
     @Query("SELECT * FROM Tags WHERE value = :tagValue")
-    abstract suspend fun getTagByValue(tagValue: String): TagsEntity?
+    abstract suspend fun getTagByValue(tagValue: String): Tags?
 
     @Query("SELECT t.value FROM Tags t INNER JOIN NewsTags nt ON t.id = nt.tagsId WHERE nt.newsId = :newsId")
     abstract suspend fun getTagsByNewsId(newsId: Int): List<String>
@@ -45,7 +45,7 @@ abstract class SavedNewsDAO {
     abstract suspend fun getNewsWithTagsByCategory(category: String): List<NewsItem>
 
     @Query("SELECT * FROM Tags")
-    abstract suspend fun getAllTags(): List<TagsEntity>
+    abstract suspend fun getAllTags(): List<Tags>
 
     @Query("UPDATE News SET isFeatured = 0 WHERE category = :category")
     abstract suspend fun resetFeaturedByCategory(category: String)
@@ -83,7 +83,7 @@ abstract class SavedNewsDAO {
             val actualTagId = if (tagId > 0) tagId.toInt() else {
                 getTagByValue(tag.value)?.id ?: continue
             }
-            insertNewsTag(NewsTagsEntity(actualNewsId, actualTagId))
+            insertNewsTag(NewsTags(actualNewsId, actualTagId))
         }
 
         return true
@@ -103,17 +103,17 @@ abstract class SavedNewsDAO {
         for (tagValue in tags) {
             var tag = getTagByValue(tagValue)
             if (tag == null) {
-                val tagId = insertTag(TagsEntity(value = tagValue))
+                val tagId = insertTag(Tags(value = tagValue))
                 if (tagId > 0) {
                     newTagsCount++
-                    tag = TagsEntity(id = tagId.toInt(), value = tagValue)
+                    tag = Tags(id = tagId.toInt(), value = tagValue)
                 } else {
                     tag = getTagByValue(tagValue)
                 }
             }
 
             tag?.let {
-                insertNewsTag(NewsTagsEntity(newsId, it.id))
+                insertNewsTag(NewsTags(newsId, it.id))
             }
         }
 

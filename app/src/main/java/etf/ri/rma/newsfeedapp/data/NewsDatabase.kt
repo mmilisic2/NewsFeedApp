@@ -3,17 +3,17 @@ package etf.ri.rma.newsfeedapp.data
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import etf.ri.rma.newsfeedapp.model.NewsEntity
-import etf.ri.rma.newsfeedapp.model.NewsTagsEntity
-import etf.ri.rma.newsfeedapp.model.TagsEntity
+import etf.ri.rma.newsfeedapp.model.News
+import etf.ri.rma.newsfeedapp.model.NewsTags
+import etf.ri.rma.newsfeedapp.model.Tags
 
 @Database(
     entities = [
-        NewsEntity::class,
-        TagsEntity::class,
-        NewsTagsEntity::class
+        News::class,
+        Tags::class,
+        NewsTags::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class NewsDatabase : RoomDatabase() {

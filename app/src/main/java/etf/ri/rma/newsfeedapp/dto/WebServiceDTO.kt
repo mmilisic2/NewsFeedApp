@@ -1,9 +1,9 @@
 package etf.ri.rma.newsfeedapp.dto
 
 import com.google.gson.annotations.SerializedName
-import etf.ri.rma.newsfeedapp.model.NewsEntity
+import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import etf.ri.rma.newsfeedapp.model.TagsEntity
+import etf.ri.rma.newsfeedapp.model.Tags
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -32,7 +32,7 @@ fun NewsItemDTO.toNewsItem(): NewsItem {
         publishedDate
     }
 
-    val newsEntity = NewsEntity(
+    val newsEntity = News(
         id = 0,
         uuid = uuid,
         title = title,
@@ -71,6 +71,6 @@ fun ImageTagsResponse.getTagsName(): ArrayList<String> {
     return ArrayList(result?.tags?.map { it.tag.en } ?: emptyList())
 }
 
-fun List<String>.toTagsEntityList(): List<TagsEntity> {
-    return this.map { TagsEntity(id = 0, value = it) }
+fun List<String>.toTagsEntityList(): List<Tags> {
+    return this.map { Tags(id = 0, value = it) }
 }

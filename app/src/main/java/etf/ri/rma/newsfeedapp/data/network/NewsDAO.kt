@@ -11,6 +11,7 @@ import etf.ri.rma.newsfeedapp.data.network.exception.InvalidUUIDException
 import etf.ri.rma.newsfeedapp.dto.toNewsItem
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -43,7 +44,7 @@ class NewsDAO(private val context: Context) {
     }
 
     private fun saveInitialNewsToDatabase() {
-        kotlinx.coroutines.GlobalScope.launch {
+        GlobalScope.launch {
             try {
                 val initialNews = NewsData.getAllNews()
                 initialNews.forEach { newsItem ->
@@ -163,6 +164,7 @@ class NewsDAO(private val context: Context) {
 
     suspend fun getSimilarStories(uuid: String): List<NewsItem> {
         similarStoriesCache[uuid]?.let { return it }
+
         return withContext(Dispatchers.IO) {
             try {
                 UUID.fromString(uuid)
@@ -173,28 +175,65 @@ class NewsDAO(private val context: Context) {
             try {
                 val response = api.getSimilarStories(uuid, apiToken)
                 val similarStories = response.news.map { it.toNewsItem() }.take(2)
+
                 similarStories.forEach { story ->
                     val storyToSave = story.copy(newsEntity = story.newsEntity.copy(isFeatured = false))
                     savedNewsDao.saveNews(storyToSave)
-                    if (!allStories.any { it.newsEntity.uuid == story.newsEntity.uuid }) allStories.add(storyToSave)
+
+                    if (!allStories.any { it.newsEntity.uuid == story.newsEntity.uuid }) {
+                        allStories.add(storyToSave)
+                    }
                     similarStoriesDetailsCache[story.newsEntity.uuid] = storyToSave
-                    story.newsEntity.imageUrl?.let {
+
+                    story.newsEntity.imageUrl?.let { imageUrl ->
                         try {
-                            val imageTags = ImagaDAO.instance.getTags(it)
-                            if (imageTags.isNotEmpty()) addTagsToStory(story.newsEntity.uuid, imageTags)
-                        } catch (_: Exception) {}
+                            val imageTags = ImagaDAO.instance.getTags(imageUrl)
+                            if (imageTags.isNotEmpty()) {
+                                addTagsToStory(story.newsEntity.uuid, imageTags)
+                            }
+                        } catch (_: Exception) {
+                        }
                     }
                 }
+
                 similarStoriesCache[uuid] = similarStories
-                similarStories
-            } catch (_: Exception) {
-                val originalStory = getStoryFromCache(uuid) ?: return@withContext emptyList()
+                return@withContext similarStories
+
+            } catch (e: Exception) {
+
+                val originalStory = getStoryFromCache(uuid)
+                if (originalStory == null) {
+                    similarStoriesCache[uuid] = emptyList()
+                    return@withContext emptyList()
+                }
+
                 val storyTags = getStoryTags(uuid)
+
                 val similarFromDb = if (storyTags.isNotEmpty()) {
-                    savedNewsDao.getSimilarNews(storyTags).filter { it.newsEntity.uuid != uuid }.take(2)
-                } else emptyList()
+                    val allSimilar = savedNewsDao.getSimilarNews(storyTags)
+
+                    val filtered = allSimilar
+                        .filter { it.newsEntity.uuid != uuid }
+                        .take(2)
+
+                    filtered
+                } else {
+                    val fallbackStories = if (originalStory.newsEntity.category != null) {
+                        savedNewsDao.getNewsWithCategory(originalStory.newsEntity.category!!)
+                            .filter { it.newsEntity.uuid != uuid }
+                            .take(2)
+                    } else {
+                        savedNewsDao.getAllNewsWithTags()
+                            .filter { it.newsEntity.uuid != uuid }
+                            .sortedByDescending { it.newsEntity.publishedDate }
+                            .take(2)
+                    }
+
+                    fallbackStories
+                }
+
                 similarStoriesCache[uuid] = similarFromDb
-                similarFromDb
+                return@withContext similarFromDb
             }
         }
     }
