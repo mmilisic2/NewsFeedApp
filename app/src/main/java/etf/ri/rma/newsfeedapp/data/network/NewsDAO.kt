@@ -18,7 +18,7 @@ import java.util.UUID
 
 class NewsDAO(private val context: Context) {
     private var api: NewsApiService = RetrofitInstance.newsApi
-    private val apiToken = "k1zOyIqqDwInNlEnIWEcSyh5f280HXXzDlkiWdz4"
+    private val apiToken = BuildConfig.NEWS_API_TOKEN
     private val allStories = mutableListOf<NewsItem>()
     private val lastFetchTime = mutableMapOf<String, Long>()
     private val FETCH_INTERVAL_MS = 30_000

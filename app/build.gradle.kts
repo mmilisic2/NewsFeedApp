@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,19 +7,32 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+
 android {
     namespace = "etf.ri.rma.newsfeedapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "etf.ri.rma.newsfeedapp"
-        minSdk = 31
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+    applicationId = "etf.ri.rma.newsfeedapp"
+    minSdk = 31
+    targetSdk = 35
+    versionCode = 1
+    versionName = "1.0"
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    buildConfigField("String", "IMAGGA_API_KEY", "\"${localProperties["IMAGGA_API_KEY"] ?: ""}\"")
+    buildConfigField("String", "IMAGGA_API_SECRET", "\"${localProperties["IMAGGA_API_SECRET"] ?: ""}\"")
+    buildConfigField("String", "NEWS_API_TOKEN", "\"${localProperties["NEWS_API_TOKEN"] ?: ""}\"")
+}
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
+buildFeatures {
+    compose = true
+    buildConfig = true
+}
 
     buildTypes {
         release {
